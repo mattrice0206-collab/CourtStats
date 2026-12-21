@@ -55,7 +55,22 @@
     return Math.hypot(nx - 62.5, dy) > 197.5;
   }
 
+  function writeLive() {
+    if (!window.courtstats || !window.courtstats.writeLive) return;
+    const team = key => {
+      const stats = computePlayerStats(key);
+      const players = state[key].players.slice().sort((a, b) => a.number - b.number)
+        .map(p => ({ ...p, stats: stats.find(s => s.number === p.number) }));
+      return { ...state[key], score: teamScore(key), timeouts: state.timeouts[key], players };
+    };
+    window.courtstats.writeLive({
+      version: 1, updatedAt: new Date().toISOString(), quarter: state.currentQuarter,
+      home: team('home'), away: team('away')
+    });
+  }
+
   function save() {
+    writeLive();
     try {
       localStorage.setItem('courtstats_v1', JSON.stringify({
         home: state.home,
@@ -704,6 +719,7 @@
       const panel = $('#next-game-panel');
       if (panel) panel.classList.add('hidden');
 
+      save();
       alert('Game ended. Report opened for PDF.\n\nNo next game was queued — set up the next roster and press Start Game when ready.');
     }
   }
@@ -1835,6 +1851,7 @@
         updateScoreboard();
         switchView('track');
         resetToPlayer();
+        save();
       }
     });
 

@@ -65,6 +65,20 @@ function openStatsWindow() {
   });
 }
 
+// Live game file for other software (see INTEGRATION.md)
+ipcMain.on('write-live', (_event, data) => {
+  try {
+    const fs = require('fs');
+    const dir = path.join(app.getPath('documents'), 'CourtStats');
+    const file = path.join(dir, 'live.json');
+    const json = JSON.stringify(data, null, 2);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(file + '.tmp', json);
+    try { fs.renameSync(file + '.tmp', file); }
+    catch (e) { fs.writeFileSync(file, json); } // file was busy
+  } catch (e) { console.error('Live file not written:', e.message); }
+});
+
 ipcMain.on('open-stats', () => {
   openStatsWindow();
 });
