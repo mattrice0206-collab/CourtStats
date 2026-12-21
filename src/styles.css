@@ -1,0 +1,67 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--line:#d3d0c8;--muted:#666;--text-muted:#666;--accent:#1a5f2a;--home-color:#166534;--away-color:#1e3a8a}
+body{font:14px "Segoe UI",system-ui,sans-serif;background:#eceae5;color:#1c1c1c}
+.hidden{display:none!important}
+.screen{display:none}.screen.active{display:block}
+h1{font-size:22px}h2,h3{font-size:15px;margin-bottom:8px}
+button,input,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.95)}
+.btn.primary,.chart-filter.active,.team-btn.active{background:var(--accent);color:#fff}
+.btn.danger,.mm-btn.miss{background:#8b1a1a;color:#fff}.mm-btn.make{background:var(--accent);color:#fff}
+.full{width:100%;margin-top:8px}
+.setup-container{max-width:940px;margin:auto;padding:16px}
+.teams-setup{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.team-card,.stat-card,.box-team,.next-game-panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.team-card.home{border-top:4px solid var(--home-color)}.team-card.away{border-top:4px solid var(--away-color)}
+.team-name-row,.add-row,.setup-actions,.export-row,.modal-actions,.team-toggle,.chart-controls{display:flex;gap:8px;align-items:center;margin:8px 0}
+.team-name-row input[type=text]{flex:1;min-width:0}.color-pick{width:42px;height:34px;padding:2px}
+.logo-slot{width:40px;height:40px;border:1px dashed var(--line);border-radius:6px;display:grid;place-items:center;font-size:10px;cursor:pointer}
+.team-logo{max-width:36px;max-height:36px}.has-logo .logo-placeholder{display:none}
+.mass-input{width:100%}
+.player-chip{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}
+.player-chip .num{width:28px;font-weight:700}.chip-main{flex:1}.chip-meta{color:var(--muted);font-size:12px;margin-left:8px}
+.hint,.hint-text,.court-hint{color:var(--muted);text-align:center;margin:6px 0}
+.top-bar{background:#fff;border-bottom:1px solid var(--line);padding:8px 12px}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.sb-team{display:flex;gap:8px;align-items:center}.sb-team.away{justify-content:flex-end}
+.name{font-weight:700}.score{font-size:30px;font-weight:800}.sb-logo{width:28px;height:28px}
+.to-btn{font-size:12px;padding:3px 6px}.to-btn.disabled{opacity:.4}
+.period-info,.top-actions,.court-controls-row{display:flex;gap:8px;justify-content:center;align-items:center}
+.top-actions{margin-top:6px}
+.track-layout{max-width:980px;margin:auto;padding:8px 12px}
+.court-section{position:relative;margin-top:8px;min-height:340px}
+.court-wrapper{position:relative}#court-svg{display:block;width:100%;max-height:52vh;touch-action:none}
+.shot-marker{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ffb300;border:2px solid #fff;pointer-events:none}
+.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,92%);max-height:100%;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0005;padding:12px;z-index:5}
+.panel-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.action-grid,.make-miss-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.make-miss-btns{grid-template-columns:1fr 1fr}
+.action-btn,.mm-btn{padding:16px 6px;font-size:16px}
+.team-numbers-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+#row-home{border-left:4px solid var(--home-color);padding-left:8px}#row-away{border-left:4px solid var(--away-color);padding-left:8px}
+.team-num-label{width:100px;font-weight:700}
+.number-pad{display:flex;flex-wrap:wrap;gap:6px}
+.num-btn{min-width:56px;min-height:46px;font-size:18px}.num-btn .pname{display:block;font-size:11px;font-weight:400}
+.num-btn.selected{background:var(--team-c);color:#fff}
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.export-row{justify-content:center}
+table{width:100%;border-collapse:collapse}td,th{padding:3px 5px;text-align:center}
+.modal{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:20}
+.modal-card{background:#fff;border-radius:10px;padding:16px;width:300px;max-height:95vh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+
+/* bigger, cleaner */
+body{font-size:18px}h1{font-size:30px}h2,h3{font-size:20px}
+button,input,select,textarea{padding:8px 14px}
+.chip-meta,.hint,.hint-text{font-size:15px}
+.logo-slot{font-size:12px;width:48px;height:48px}
+.name{font-size:24px}.score{font-size:44px}.sb-logo{width:40px;height:40px}
+.to-btn{font-size:15px;padding:5px 10px}
+.action-btn,.mm-btn{font-size:22px;padding:20px 8px}
+.track-layout{max-width:1100px}
+#court-svg{max-height:48vh}
+.numbers-below{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;align-items:start}
+.team-numbers-row{display:block;background:#fff;border-radius:8px;padding:10px;margin:0}
+#row-home{border:0;border-top:6px solid var(--home-color)}#row-away{border:0;border-top:6px solid var(--away-color)}
+.team-numbers-row:last-child{text-align:right}.team-numbers-row:last-child .number-pad{justify-content:flex-end}
+.team-num-label{display:block;width:auto;font-size:20px;margin-bottom:8px}
+.num-btn{min-width:76px;min-height:64px;font-size:26px}.num-btn .pname{font-size:14px}

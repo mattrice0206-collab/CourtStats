@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CourtStats — Live Basketball Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- SETUP SCREEN -->
+    <section id="setup-screen" class="screen active">
+      <div class="setup-container">
+        <h1>CourtStats</h1>
+        <p class="tagline">Fast single-game basketball tracking</p>
+
+        <div class="teams-setup">
+          <div class="team-card home">
+            <label>Home Team</label>
+            <div class="team-name-row">
+              <div class="logo-slot" id="home-logo-slot" title="Click to set logo">
+                <img id="home-logo-img" class="team-logo hidden" alt="">
+                <span class="logo-placeholder">Logo</span>
+              </div>
+              <input type="file" id="home-logo-file" accept="image/*" class="hidden">
+              <input type="text" id="home-name" placeholder="Home" value="HOME" maxlength="20">
+              <input type="color" id="home-color" value="#166534" title="Team color" class="color-pick">
+            </div>
+            <div class="roster" id="home-roster"></div>
+            <div class="add-row">
+              <button type="button" class="btn-add" data-team="home">+ Add Player</button>
+              <button type="button" class="btn-add secondary" data-team="home" data-mass="1">Paste List</button>
+            </div>
+            <textarea id="home-mass" class="mass-input hidden" rows="5" placeholder="One player per line: number,name,class,height,weight,season stats"></textarea>
+            <button type="button" id="home-mass-go" class="btn primary full hidden" data-team="home">Import List</button>
+          </div>
+          <div class="team-card away">
+            <label>Away Team</label>
+            <div class="team-name-row">
+              <div class="logo-slot" id="away-logo-slot" title="Click to set logo">
+                <img id="away-logo-img" class="team-logo hidden" alt="">
+                <span class="logo-placeholder">Logo</span>
+              </div>
+              <input type="file" id="away-logo-file" accept="image/*" class="hidden">
+              <input type="text" id="away-name" placeholder="Away" value="AWAY" maxlength="20">
+              <input type="color" id="away-color" value="#1e3a8a" title="Team color" class="color-pick">
+            </div>
+            <div class="roster" id="away-roster"></div>
+            <div class="add-row">
+              <button type="button" class="btn-add" data-team="away">+ Add Player</button>
+              <button type="button" class="btn-add secondary" data-team="away" data-mass="1">Paste List</button>
+            </div>
+            <textarea id="away-mass" class="mass-input hidden" rows="5" placeholder="One player per line: number,name,class,height,weight,season stats"></textarea>
+            <button type="button" id="away-mass-go" class="btn primary full hidden" data-team="away">Import List</button>
+          </div>
+        </div>
+
+        <!-- NEXT GAME QUEUE -->
+        <div class="next-game-section">
+          <label class="next-game-toggle">
+            <input type="checkbox" id="queue-next-game">
+            <span>Queue a second game (e.g. Men’s) for quick transition afterwards</span>
+          </label>
+
+          <div id="next-game-panel" class="next-game-panel hidden">
+            <h3>Next Game (queued)</h3>
+            <div class="teams-setup">
+              <div class="team-card home">
+                <label>Home Team (Next)</label>
+                <input type="text" id="next-home-name" placeholder="Home" value="HOME" maxlength="20">
+                <div class="roster" id="next-home-roster"></div>
+                <div class="add-row">
+                  <button type="button" class="btn-add" data-team="next-home">+ Add Player</button>
+                  <button type="button" class="btn-add secondary" data-team="next-home" data-mass="1">Paste List</button>
+                </div>
+                <textarea id="next-home-mass" class="mass-input hidden" rows="4" placeholder="number,name,class,height,weight,stats"></textarea>
+                <button type="button" id="next-home-mass-go" class="btn primary full hidden" data-team="next-home">Import List</button>
+              </div>
+              <div class="team-card away">
+                <label>Away Team (Next)</label>
+                <input type="text" id="next-away-name" placeholder="Away" value="AWAY" maxlength="20">
+                <div class="roster" id="next-away-roster"></div>
+                <div class="add-row">
+                  <button type="button" class="btn-add" data-team="next-away">+ Add Player</button>
+                  <button type="button" class="btn-add secondary" data-team="next-away" data-mass="1">Paste List</button>
+                </div>
+                <textarea id="next-away-mass" class="mass-input hidden" rows="4" placeholder="number,name,class,height,weight,stats"></textarea>
+                <button type="button" id="next-away-mass-go" class="btn primary full hidden" data-team="next-away">Import List</button>
+              </div>
+            </div>
+            <p class="hint" style="margin-top:0.5rem">Mark starters the same way (★). These rosters will load automatically when you transition after the first game.</p>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button id="btn-load-demo" class="btn secondary">Load Demo Rosters</button>
+          <button id="btn-start-game" class="btn primary">Start Game</button>
+        </div>
+        <p class="hint">Tip: Add players by jersey number. Names are optional. You can edit during the game. Queue the next game above if you have a doubleheader.</p>
+      </div>
+    </section>
+
+    <!-- LIVE TRACKING SCREEN -->
+    <section id="track-screen" class="screen">
+      <header class="top-bar">
+        <div class="scoreboard compact-sb">
+          <div class="team home sb-team">
+            <img id="sb-home-logo" class="sb-logo hidden" alt="">
+            <span class="name" id="sb-home-name">HOME</span>
+            <span class="score" id="sb-home-score">0</span>
+            <span class="to-inline">
+              <button type="button" class="to-btn full" data-team="home" data-type="full">F <span id="to-home-full">3</span></button>
+              <button type="button" class="to-btn thirty" data-team="home" data-type="thirty">30 <span id="to-home-thirty">2</span></button>
+            </span>
+          </div>
+          <div class="period-info">
+            <select id="quarter-select">
+              <option value="1">Q1</option>
+              <option value="2">Q2</option>
+              <option value="3">Q3</option>
+              <option value="4">Q4</option>
+              <option value="OT">OT</option>
+            </select>
+            <button type="button" id="btn-undo" class="icon-btn" title="Undo">Undo</button>
+          </div>
+          <div class="team away sb-team">
+            <span class="to-inline">
+              <button type="button" class="to-btn thirty" data-team="away" data-type="thirty">30 <span id="to-away-thirty">2</span></button>
+              <button type="button" class="to-btn full" data-team="away" data-type="full">F <span id="to-away-full">3</span></button>
+            </span>
+            <span class="score" id="sb-away-score">0</span>
+            <span class="name" id="sb-away-name">AWAY</span>
+            <img id="sb-away-logo" class="sb-logo hidden" alt="">
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="btn-open-stats" class="btn primary">Open Broadcast Stats</button>
+          <button type="button" id="btn-open-more" class="btn secondary">Save / Transition</button>
+        </div>
+      </header>
+
+      <main id="track-main" class="track-layout">
+        <div class="court-controls-row">
+          <label>Home attacks
+            <select id="home-direction">
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+            </select>
+          </label>
+          <button type="button" id="btn-swap-ends" class="btn secondary small">Swap ends</button>
+          <button type="button" id="btn-sub" class="btn secondary small">Sub</button>
+        </div>
+
+        <div class="court-section">
+          <div class="court-wrapper">
+            <svg id="court-svg" viewBox="0 0 860 520" preserveAspectRatio="xMidYMid meet"><rect width="860" height="520" fill="#1e3d2c"/><rect x="10" y="10" width="840" height="500" fill="#2d5a3d"/><g fill="none" stroke="#fff" stroke-width="2"><rect x="10" y="10" width="840" height="500"/><path d="M430 10V510"/><circle cx="430" cy="260" r="60"/><rect x="10" y="200" width="190" height="120"/><circle cx="200" cy="260" r="60"/><path d="M10 62.5H62.5A197.5 197.5 0 0 1 62.5 457.5H10"/><line x1="50" y1="230" x2="50" y2="290" stroke-width="4"/><circle cx="62.5" cy="260" r="7.5" stroke="#e85d04" stroke-width="3"/><g transform="translate(860 0) scale(-1 1)"><rect x="10" y="200" width="190" height="120"/><circle cx="200" cy="260" r="60"/><path d="M10 62.5H62.5A197.5 197.5 0 0 1 62.5 457.5H10"/><line x1="50" y1="230" x2="50" y2="290" stroke-width="4"/><circle cx="62.5" cy="260" r="7.5" stroke="#e85d04" stroke-width="3"/></g></g><image id="center-logo" x="400" y="230" width="60" height="60" style="display:none"/><rect id="court-click-area" x="10" y="10" width="840" height="500" fill="transparent" style="cursor:crosshair"/></svg>
+            <div id="shot-marker" class="shot-marker hidden"></div>
+          </div>
+<!-- Action Menu -->
+        <div id="action-menu" class="panel hidden">
+          <div class="panel-header">
+            <button id="btn-back-player-from-action" class="icon-btn">←</button>
+            <h2 id="action-player-label">What happened?</h2>
+            <button id="btn-cancel-action-2" class="icon-btn">✕</button>
+          </div>
+          <div class="action-grid" id="action-grid">
+            <button class="action-btn shot" data-type="shot">Shot</button>
+            <button class="action-btn ft-btn" data-type="ft">Free Throw</button>
+            <button class="action-btn" data-type="to">Turnover</button>
+            <button class="action-btn" data-type="stl">Steal</button>
+            <button class="action-btn" data-type="blk">Block</button>
+            <button class="action-btn" data-type="pf">Foul</button>
+          </div>
+          <p class="hint-text" style="margin-top:1rem">Shot & Rebound need a court location. Free Throw, Fouls, Turnovers etc. do not.</p>
+        </div>
+
+        <!-- Make / Miss -->
+        <div id="make-miss" class="panel hidden">
+          <div class="panel-header">
+            <h2 id="shot-type-label">2PT Shot</h2>
+          </div>
+          <div class="make-miss-btns">
+            <button class="mm-btn make" data-result="make">MAKE</button>
+            <button class="mm-btn miss" data-result="miss">MISS</button>
+          </div>
+        </div>
+
+        <!-- Rebound after miss -->
+        <div id="rebound-select" class="panel hidden">
+          <div class="panel-header">
+            <h2>Who got the rebound?</h2>
+          </div>
+          <div class="team-toggle small">
+            <button class="team-btn active" data-team="home" id="reb-toggle-home">HOME</button>
+            <button class="team-btn" data-team="away" id="reb-toggle-away">AWAY</button>
+          </div>
+          <div id="reb-number-pad" class="number-pad"></div>
+          <button id="btn-no-reb" class="btn secondary full">No Rebound / Out of Bounds</button>
+        </div>
+
+        <!-- Assist after make -->
+        <div id="assist-select" class="panel hidden">
+          <div class="panel-header">
+            <h2>Assist?</h2>
+          </div>
+          <div id="ast-number-pad" class="number-pad"></div>
+          <button id="btn-no-ast" class="btn secondary full">No Assist</button>
+        </div>
+
+        <!-- FT Make/Miss -->
+        <div id="ft-result" class="panel hidden">
+          <div class="panel-header"><h2>Free Throw</h2></div>
+          <div class="make-miss-btns">
+            <button class="mm-btn make" data-result="make">MAKE</button>
+            <button class="mm-btn miss" data-result="miss">MISS</button>
+          </div>
+        </div>
+<div id="sub-out-panel" class="panel hidden"><h2>Who is coming out?</h2>
+<div class="team-toggle"><button class="team-btn active" data-team="home" id="sub-out-home">Home</button><button class="team-btn" data-team="away" id="sub-out-away">Away</button></div>
+<div id="sub-out-pad" class="number-pad"></div><button id="btn-cancel-sub" class="btn full">Cancel</button></div>
+<div id="sub-in-panel" class="panel hidden"><h2 id="sub-in-title">Sub in</h2>
+<div id="sub-in-pad" class="number-pad"></div><button id="btn-back-sub-out" class="btn full">Back</button></div>
+
+        </div>
+
+        <p class="court-hint" id="court-hint">Select a player, then an action. Tap the court for shots.</p>
+
+        <!-- Numbers BELOW court, full width, horizontal rows — NOT side columns -->
+        <div class="numbers-below">
+          <div class="team-numbers-row" id="row-home">
+            <span class="team-num-label" id="label-home">HOME</span>
+            <div class="number-pad horiz-pad" id="pad-home"></div>
+          </div>
+          <div class="team-numbers-row" id="row-away">
+            <span class="team-num-label" id="label-away">AWAY</span>
+            <div class="number-pad horiz-pad" id="pad-away"></div>
+          </div>
+        </div>
+
+        <!-- legacy hidden ids so old JS does not break -->
+        <div id="player-select" class="hidden"></div>
+        <div id="number-pad" class="hidden"></div>
+        <div id="number-pad-home" class="hidden"></div>
+        <div id="number-pad-away" class="hidden"></div>
+        <div id="pad-left" class="hidden"></div>
+        <div id="pad-right" class="hidden"></div>
+        <button class="team-btn active hidden" data-team="home" id="toggle-home">HOME</button>
+        <button class="team-btn hidden" data-team="away" id="toggle-away">AWAY</button>
+        <p id="oncourt-count" class="hidden"></p>
+        <p id="pad-home-title" class="hidden"></p>
+        <p id="pad-away-title" class="hidden"></p>
+        <span id="side-left-label" class="hidden"></span>
+        <span id="side-right-label" class="hidden"></span>
+      </main>
+
+      <!-- BOX SCORE VIEW -->
+      <main id="box-main" class="hidden">
+        <div class="box-score-container">
+          <div class="box-team" id="box-home"></div>
+          <div class="box-team" id="box-away"></div>
+        </div>
+      </main>
+
+      <!-- PLAY BY PLAY -->
+      <main id="pbp-main" class="hidden">
+        <div class="pbp-header">
+          <h2>Play-by-Play</h2>
+          <button id="btn-clear-pbp" class="btn secondary small">Clear Filter</button>
+        </div>
+        <div id="pbp-list" class="pbp-list"></div>
+      </main>
+
+      <!-- SHOT CHART -->
+      <main id="chart-main" class="hidden">
+        <div class="chart-controls">
+          <button class="chart-filter active" data-filter="all">All</button>
+          <button class="chart-filter" data-filter="home">Home</button>
+          <button class="chart-filter" data-filter="away">Away</button>
+          <button class="chart-filter" data-filter="makes">Makes</button>
+          <button class="chart-filter" data-filter="misses">Misses</button>
+        </div>
+        <div class="chart-wrapper">
+          <svg id="shot-chart-svg" viewBox="0 0 500 470"></svg>
+        </div>
+        <div id="chart-legend" class="chart-legend"></div>
+      </main>
+
+      <!-- MORE / STATS -->
+      <main id="more-main" class="hidden">
+        <div class="more-grid">
+          <div class="stat-card" id="quarter-scores"></div>
+          <div class="stat-card" id="scoring-runs"></div>
+          <div class="stat-card" id="team-totals"></div>
+          <div class="stat-card" id="leaders"></div>
+        </div>
+        <div class="export-row">
+          <button id="btn-save-report" class="btn primary">Save Game Report (PDF)</button>
+          <button id="btn-export-json" class="btn secondary">Export JSON</button>
+        </div>
+        <div class="export-row" style="margin-top:0.75rem">
+          <button id="btn-transition" class="btn primary" style="background:#00c853;color:#000">
+            End Game → Transition to Next Game
+          </button>
+          <button id="btn-reset-game" class="btn danger">Reset Game</button>
+        </div>
+        <p class="hint-text" style="text-align:center;margin-top:0.75rem">
+          “Transition” saves the current game report, then takes you back to setup so you can quickly load the next (e.g. men’s) roster and start.
+        </p>
+      </main>
+    </section>
+  </div>
+
+  <!-- Add Player Modal (Electron blocks window.prompt) -->
+  <div id="add-player-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Add Player</h3>
+      <label>Jersey #</label>
+      <input type="number" id="ap-number" min="0" max="99" placeholder="0-99">
+      <label>Name</label>
+      <input type="text" id="ap-name" placeholder="Player name" maxlength="30">
+      <label>Class</label>
+      <input type="text" id="ap-class" placeholder="Fr / So / Jr / Sr" maxlength="8">
+      <label>Height</label>
+      <input type="text" id="ap-height" placeholder="6-2" maxlength="8">
+      <label>Weight</label>
+      <input type="text" id="ap-weight" placeholder="185" maxlength="6">
+      <label>Season stats</label>
+      <input type="text" id="ap-stats" placeholder="12.4 PPG, 5.1 RPG" maxlength="40">
+      <label class="check-row"><input type="checkbox" id="ap-starter"> Starter</label>
+      <div class="modal-actions">
+        <button type="button" id="ap-cancel" class="btn secondary">Cancel</button>
+        <button type="button" id="ap-save" class="btn primary">Add</button>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+
+</body>
+</html>

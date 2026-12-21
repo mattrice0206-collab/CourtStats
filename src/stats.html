@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CourtStats Broadcast</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stats.css">
+</head>
+<body>
+  <div class="score-header">
+    <div class="score-row">
+      <div class="team-side home"><img id="logo-home" alt="" style="display:none"><div class="tname" id="name-home">HOME</div></div>
+      <div class="score-big" id="score-home">0</div>
+      <div class="center-block">
+        <div class="status" id="status">LIVE</div>
+        <table class="qtable"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>OT</th><th>T</th></tr></thead>
+        <tbody>
+          <tr id="qrow-home"><td id="qcode-h">H</td><td>0</td><td>0</td><td>0</td><td>0</td><td>-</td><td class="tot">0</td></tr>
+          <tr id="qrow-away"><td id="qcode-a">A</td><td>0</td><td>0</td><td>0</td><td>0</td><td>-</td><td class="tot">0</td></tr>
+        </tbody></table>
+      </div>
+      <div class="score-big" id="score-away">0</div>
+      <div class="team-side away"><img id="logo-away" alt="" style="display:none"><div class="tname" id="name-away">AWAY</div></div>
+    </div>
+    <div class="nav-tabs">
+      <button class="active" data-tab="box">Box Score</button>
+      <button data-tab="team">Team Stats</button>
+      <button data-tab="pbp">Play-by-Play</button>
+      <button data-tab="chart">Shot Charts</button>
+      <button data-tab="runs">Runs</button>
+    </div>
+  </div>
+  <div class="refresh-note">Auto-refreshes every 2s from tracker</div>
+  <div class="wrap full-width">
+    <div class="main-col">
+      <div class="period-pills" id="period-pills">
+        <button class="active" data-period="all">Full Game</button>
+        <button data-period="1">Q1</button><button data-period="2">Q2</button>
+        <button data-period="3">Q3</button><button data-period="4">Q4</button>
+        <button data-period="OT">OT</button>
+        <button data-period="1H">1st Half</button><button data-period="2H">2nd Half</button>
+      </div>
+      <div id="tab-box" class="panel active"></div>
+      <div id="tab-team" class="panel"></div>
+      <div id="tab-pbp" class="panel"></div>
+      <div id="tab-chart" class="panel"></div>
+      <div id="tab-runs" class="panel"></div>
+    </div>
+    <div class="below-row">
+      <div class="card leaders-card"><h3>Game Leaders</h3><div id="leaders" class="leaders-horizontal"></div></div>
+      <div class="card cmp-card"><h3>Team Comparison</h3><div id="cmp-mini"></div></div>
+    </div>
+  </div>
+  <script src="stats-app.js"></script>
+</body>
+</html>
