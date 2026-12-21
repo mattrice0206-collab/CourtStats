@@ -1,0 +1,123 @@
+const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
+const path = require('path');
+
+let mainWindow;
+let statsWindow = null;
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1100,
+    height: 920,
+    minWidth: 860,
+    minHeight: 700,
+    title: 'CourtStats — Tracker',
+    backgroundColor: '#0b0e11',
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, 'src/preload.js')
+    },
+    show: false,
+    autoHideMenuBar: true
+  });
+
+  mainWindow.loadFile(path.join(__dirname, 'src/index.html'));
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url === '' || url === 'about:blank') return { action: 'allow' };
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+    if (statsWindow && !statsWindow.isDestroyed()) {
+      statsWindow.close();
+    }
+  });
+}
+
+function openStatsWindow() {
+  if (statsWindow && !statsWindow.isDestroyed()) {
+    statsWindow.focus();
+    return;
+  }
+  statsWindow = new BrowserWindow({
+    width: 1100,
+    height: 800,
+    minWidth: 800,
+    minHeight: 600,
+    title: 'CourtStats — Broadcast Stats',
+    backgroundColor: '#0a0e14',
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true
+    },
+    autoHideMenuBar: true
+  });
+  statsWindow.loadFile(path.join(__dirname, 'src/stats.html'));
+  statsWindow.on('closed', () => {
+    statsWindow = null;
+  });
+}
+
+ipcMain.on('open-stats', () => {
+  openStatsWindow();
+});
+
+const template = [
+  {
+    label: 'File',
+    submenu: [
+      {
+        label: 'Open Broadcast Stats',
+        accelerator: 'CmdOrCtrl+S',
+        click: () => openStatsWindow()
+      },
+      { type: 'separator' },
+      { role: 'quit', label: 'Quit CourtStats' }
+    ]
+  },
+  {
+    label: 'Edit',
+    submenu: [
+      { role: 'undo' },
+      { role: 'redo' },
+      { type: 'separator' },
+      { role: 'cut' },
+      { role: 'copy' },
+      { role: 'paste' }
+    ]
+  },
+  {
+    label: 'View',
+    submenu: [
+      { role: 'reload' },
+      { role: 'toggleDevTools' },
+      { type: 'separator' },
+      { role: 'resetZoom' },
+      { role: 'zoomIn' },
+      { role: 'zoomOut' },
+      { type: 'separator' },
+      { role: 'togglefullscreen' }
+    ]
+  }
+];
+
+app.whenReady().then(() => {
+  const menu = Menu.buildFromTemplate(template);
+  Menu.setApplicationMenu(menu);
+  createWindow();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
