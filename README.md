@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" alt="CourtStats logo" width="360">
+  <img src="assets/icon.png" alt="CourtStats logo" width="360">
 </p>
 
 # CourtStats
