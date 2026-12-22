@@ -65,3 +65,15 @@ button,input,select,textarea{padding:8px 14px}
 .team-numbers-row:last-child{text-align:right}.team-numbers-row:last-child .number-pad{justify-content:flex-end}
 .team-num-label{display:block;width:auto;font-size:20px;margin-bottom:8px}
 .num-btn{min-width:76px;min-height:64px;font-size:26px}.num-btn .pname{font-size:14px}
+
+/* Phones */
+@media (max-width:700px){
+.scoreboard{grid-template-columns:1fr 1fr;gap:6px}
+.scoreboard>.period-info{grid-column:1/-1;grid-row:2;display:flex;justify-content:center;gap:8px}
+.sb-team,.sb-team.away{flex-wrap:wrap;justify-content:center;text-align:center;min-width:0}
+.sb-team .name{width:100%;order:-1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.to-inline{display:flex;gap:4px}
+.court-section{min-height:0}
+.player-btn{width:100%}
+input,select{font-size:16px}
+}

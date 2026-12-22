@@ -123,6 +123,11 @@ const template = [
 ];
 
 app.whenReady().then(() => {
+  // Downloads a newer GitHub release in the background and installs it on quit
+  if (app.isPackaged) {
+    require('electron-updater').autoUpdater.checkForUpdatesAndNotify()
+      .catch(e => console.error('Update check failed:', e.message));
+  }
   const menu = Menu.buildFromTemplate(template);
   Menu.setApplicationMenu(menu);
   createWindow();

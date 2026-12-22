@@ -1,5 +1,11 @@
 name: Build installer
-on: workflow_dispatch
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -10,7 +16,9 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npx electron-builder --win nsis --x64 "-c.win.icon=assets/icon.png" --publish never
+      - run: npx electron-builder --win --x64 --publish ${{ github.event_name == 'release' && 'always' || 'never' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v7
         with:
           name: CourtStats-installer

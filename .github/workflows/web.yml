@@ -1,0 +1,23 @@
+name: Update web tracker
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: mattrice0206-collab/mrp-website
+          token: ${{ secrets.WEBSITE_TOKEN }}
+          path: website
+      - run: node tools/sync-web.js website
+      - working-directory: website
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add public/app
+          git diff --cached --quiet || (git commit -m "Update web tracker from CourtStats ${{ github.ref_name }}" && git push)
