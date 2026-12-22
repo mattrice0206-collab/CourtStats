@@ -8,6 +8,16 @@ Fast, single-game basketball stat tracking for Windows. Pick a player, tap what 
 
 > **Coming soon:** CourtStats for **football** and **baseball/softball**.
 
+## New in 1.1
+
+- **Live on the web.** Sign in, click **Go online** and your game appears on the MRP website.
+- **Gamecast.** A 3D-style court with shot arcs, the latest plays, team stats and a box score.
+- **Multiple live games.** Each matchup gets its own page.
+- **Automatic cleanup.** Ending a game while online removes it from the site.
+- **Automatic updates.** The app downloads new versions and installs them when you close it.
+
+Going online needs an invited account. Offline tracking works without one.
+
 ## Features
 
 - High school court with a 19′9″ three-point line and automatic 2PT/3PT detection
@@ -20,7 +30,7 @@ Fast, single-game basketball stat tracking for Windows. Pick a player, tap what 
 
 ## Install
 
-1. Download `CourtStats-Setup.exe` from the **Releases** page.
+1. Download the latest `.exe` from the **Releases** page.
 2. Run it. If Windows shows “Windows protected your PC”, click **More info → Run anyway** (the installer is not code-signed).
 
 ## How to use
