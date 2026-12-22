@@ -123,12 +123,44 @@ const template = [
   }
 ];
 
+// Asks before updating: now, later, or skip this version
+function checkForUpdate() {
+  const { dialog } = require('electron'), fs = require('fs'), path = require('path');
+  const { autoUpdater } = require('electron-updater');
+  const skipFile = path.join(app.getPath('userData'), 'skipped-update.txt');
+  const bar = value => BrowserWindow.getAllWindows().forEach(w => w.setProgressBar(value));
+  const ask = (message, detail, buttons) => dialog.showMessageBox({ type: 'info', title: 'CourtStats update',
+    message, detail, buttons, defaultId: 0, cancelId: 1, noLink: true });
+  autoUpdater.autoDownload = false;
+  let downloading = false;
+  autoUpdater.on('update-available', async info => {
+    let skipped = '';
+    try { skipped = fs.readFileSync(skipFile, 'utf8'); } catch (e) {}
+    if (skipped === info.version) return;
+    const { response } = await ask(`CourtStats ${info.version} is available`,
+      `You have ${app.getVersion()}. The download runs in the background.`, ['Update now', 'Later', 'Skip this version']);
+    if (response === 2) fs.writeFileSync(skipFile, info.version);
+    if (response !== 0) return;
+    downloading = true;
+    autoUpdater.downloadUpdate().catch(e => { bar(-1); dialog.showErrorBox('Update failed', e.message); });
+  });
+  autoUpdater.on('download-progress', p => bar(p.percent / 100));
+  autoUpdater.on('update-downloaded', async () => {
+    bar(-1);
+    if (!downloading) return;
+    const { response } = await ask('Update ready', 'Restart to install it now, or it installs when you close CourtStats.',
+      ['Restart now', 'When I close']);
+    if (response === 0) autoUpdater.quitAndInstall();
+  });
+  autoUpdater.on('error', e => console.error('Update check failed:', e.message));
+  autoUpdater.checkForUpdates().catch(e => console.error('Update check failed:', e.message));
+}
+
 app.whenReady().then(() => {
   // Downloads a newer GitHub release in the background and installs it on quit
   // Automatic updates on a Mac need a paid Apple certificate
   if (app.isPackaged && process.platform !== 'darwin') {
-    require('electron-updater').autoUpdater.checkForUpdatesAndNotify()
-      .catch(e => console.error('Update check failed:', e.message));
+    checkForUpdate();
   }
   if (process.platform === 'darwin') template.unshift({ role: 'appMenu' });
   const menu = Menu.buildFromTemplate(template);
