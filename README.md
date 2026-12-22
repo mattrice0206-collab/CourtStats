@@ -6,7 +6,7 @@
 
 Fast, single-game basketball stat tracking for Windows. Pick a player, tap what happened, and tap the court for shots.
 
-> **Coming soon:** CourtStats for **football** and **baseball/softball**.
+> **Coming soon:** CourtStats for **football**.
 
 ## Features
 
