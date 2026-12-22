@@ -29,6 +29,7 @@ function createWindow() {
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (url === '' || url === 'about:blank') return { action: 'allow' };
+    if (url.startsWith('file:') && url.endsWith('baseball.html#stats')) return { action: 'allow', overrideBrowserWindowOptions: { width: 1100, height: 800, autoHideMenuBar: true } };
     shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -124,10 +125,12 @@ const template = [
 
 app.whenReady().then(() => {
   // Downloads a newer GitHub release in the background and installs it on quit
-  if (app.isPackaged) {
+  // Automatic updates on a Mac need a paid Apple certificate
+  if (app.isPackaged && process.platform !== 'darwin') {
     require('electron-updater').autoUpdater.checkForUpdatesAndNotify()
       .catch(e => console.error('Update check failed:', e.message));
   }
+  if (process.platform === 'darwin') template.unshift({ role: 'appMenu' });
   const menu = Menu.buildFromTemplate(template);
   Menu.setApplicationMenu(menu);
   createWindow();

@@ -1,0 +1,13 @@
+/* Dark theme to match baseball */
+:root{--line:#33404f;--muted:#9aa8b6;--text-muted:#9aa8b6;--accent:#22c55e}
+body{background:#0b0e11;color:#eef2f5}
+h1{font-style:italic;font-size:32px}
+button,input,select,textarea{background:#1d2631;color:#eef2f5}
+button:hover{filter:none;border-color:#22c55e}
+.team-card,.stat-card,.box-team,.next-game-panel,.panel,.modal-card{background:#151b22;color:#eef2f5;border-color:#33404f}
+.team-card.home{border-top:4px solid var(--home-color)}
+.top-bar{background:#151b22;color:#eef2f5;border-bottom:3px solid #22c55e}
+.player-chip,.court-wrapper,table{background:#151b22;color:#eef2f5}
+td,th{border-color:#2a3441}
+.btn.primary,.chart-filter.active,.team-btn.active,.mm-btn.make,.num-btn.selected{background:#22c55e;color:#04150a}
+.action-btn,.num-btn,.player-btn{min-height:44px}

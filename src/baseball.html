@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CourtStats Baseball</title>
+<link rel="stylesheet" href="baseball.css">
+<header><a href="index.html">Menu</a><b>CourtStats Baseball</b><nav id="tabs"></nav></header>
+<div id="setup">
+  <h2>Baseball</h2>
+  <p>Rules <select id="rules"><option value="nfhs">High school (NFHS)</option><option disabled>NCAA (coming soon)</option></select> <label><input id="dh" type="checkbox"> Doubleheader (queue Game 2)</label></p>
+  <p>One player per line, in batting order: number, name, bats (R/L/S), throws (R/L), position (1-9, shorthand, DH or P/DH). With a DH, add the pitcher too. Use P/DH for a pitcher who also bats as DH.</p>
+  <div class="two"><div><input id="n0" value="Away"><textarea id="r0"></textarea></div><div><input id="n1" value="Home"><textarea id="r1"></textarea></div></div>
+  <p><b>Venue</b> <input id="vname" placeholder="Venue name"><input id="vlocation" placeholder="Location"><input id="vweather" placeholder="Weather"><input id="vphoto" type="file" accept="image/*"></p>
+  <button id="demo">Load demo rosters</button> <button id="start" class="go">Start game</button> <span id="err"></span>
+</div>
+<div id="game" hidden><div id="venue"></div>
+  <div id="score"><table id="line"></table><div id="lights"></div></div><div id="now"></div><div id="playview">
+  <div class="two">
+    <svg id="field" viewBox="0 0 300 260"><defs><pattern id="mow" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="28" height="28" fill="#2f7d3a"/><rect width="14" height="28" fill="#358a41"/></pattern><clipPath id="fair"><path d="M150 240 10 100Q150-70 290 100Z"/></clipPath></defs>
+<path d="M150 254 0 104Q150-92 300 104Z" fill="#a8713f"/><path d="M150 240 10 100Q150-70 290 100Z" fill="url(#mow)"/>
+<circle cx="150" cy="172" r="90" fill="#b57a45" clip-path="url(#fair)"/><circle cx="150" cy="240" r="21" fill="#b57a45"/>
+<path d="M150 221 103 174 150 127l47 47Z" fill="url(#mow)"/><circle cx="150" cy="175" r="13" fill="#bd844f"/><rect x="145" y="173" width="10" height="3" fill="#fff"/>
+<path d="M10 100 150 240 290 100M10 100Q150-70 290 100" fill="none" stroke="#fff" stroke-width="1.5"/>
+<path d="M145 236h10v4l-5 5-5-5Z" fill="#fff"/><path d="M132 230h11v20h-11zM157 230h11v20h-11z" fill="none" stroke="#fff"/><g id="names"></g><g id="bases"></g></svg>
+    <div id="log" style="max-height:52vh;overflow:auto"></div>
+  </div>
+  <div id="detail" hidden><select id="ptype"><option value="">Pitch type</option><option>Fastball</option><option>Curveball</option><option>Slider</option><option>Changeup</option><option>Cutter</option><option>Other</option></select>
+    <input id="speed" type="number" placeholder="MPH" style="width:80px">
+    <select id="ploc"><option value="">Location</option><option>Up in</option><option>Up middle</option><option>Up away</option><option>Middle in</option><option>Middle</option><option>Middle away</option><option>Low in</option><option>Low middle</option><option>Low away</option><option>Out of zone high</option><option>Out of zone low</option><option>Out of zone inside</option><option>Out of zone outside</option></select></div>
+  <div id="pad"></div></div><div id="statview" hidden></div>
+</div>
+<dialog id="dlg"></dialog>
+<script src="bstats.js"></script>
+<script src="baseball.js"></script>

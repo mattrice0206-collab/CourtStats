@@ -9,7 +9,8 @@
     "start": "electron .",
     "dist": "electron-builder --win",
     "dist:dir": "electron-builder --win --dir",
-    "pack": "electron-builder --dir"
+    "pack": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac"
   },
   "build": {
     "appId": "com.courtstats.app",
@@ -44,7 +45,22 @@
       "owner": "mattrice0206-collab",
       "repo": "CourtStats",
       "releaseType": "release"
-    }
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.sports",
+      "identity": null
+    },
+    "afterPack": "tools/adhoc-sign.js"
   },
   "devDependencies": {
     "electron": "^33.2.0",

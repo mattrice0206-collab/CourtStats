@@ -296,7 +296,35 @@ function refreshHeader(data) {
   });
 }
 
+// Venue banner
+let venueShown;
+function renderVenue() {
+  let raw = null;
+  try { raw = localStorage.getItem('courtstats_venue'); } catch (e) {}
+  if (raw === venueShown) return;
+  venueShown = raw;
+  let v = {};
+  try { v = JSON.parse(raw) || {}; } catch (e) {}
+  let box = document.getElementById('venue');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'venue';
+    box.style.cssText = 'text-align:center;padding:8px';
+    document.querySelector('.score-row').after(box);
+  }
+  box.replaceChildren();
+  if (v.photo) {
+    const img = document.createElement('img');
+    img.src = v.photo;
+    img.alt = 'Venue';
+    img.style.cssText = 'max-width:100%;max-height:160px;display:block;margin:0 auto 4px';
+    box.append(img);
+  }
+  box.append([v.name, v.location, v.weather].filter(Boolean).join(', '));
+}
+
 function refresh() {
+  renderVenue();
   const data = loadState();
   refreshHeader(data);
   renderBox(data);
