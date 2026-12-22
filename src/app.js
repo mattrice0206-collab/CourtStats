@@ -72,7 +72,7 @@
   function save() {
     writeLive();
     try {
-      localStorage.setItem('courtstats_v1', JSON.stringify({
+      const snapshot = {
         home: state.home,
         away: state.away,
         events: state.events,
@@ -80,7 +80,9 @@
         timeouts: state.timeouts,
         nextGame: state.nextGame,
         queueEnabled: state.queueEnabled
-      }));
+      };
+      if (window.mrpLive && window.mrpLive.sendState) window.mrpLive.sendState(snapshot);
+      localStorage.setItem('courtstats_v1', JSON.stringify(snapshot));
     } catch (e) {}
   }
 
@@ -89,6 +91,7 @@
       const raw = localStorage.getItem('courtstats_v1');
       if (!raw) return false;
       const data = JSON.parse(raw);
+      if (window.mrpLive && window.mrpLive.sendState) window.mrpLive.sendState(data);
       state.home = data.home || state.home;
       state.away = data.away || state.away;
       state.events = data.events || [];
@@ -667,6 +670,7 @@
       away: { full: 3, thirty: 2 }
     };
     try { localStorage.removeItem('courtstats_v1'); } catch(e) {}
+    if (window.mrpLive && window.mrpLive.endGame) window.mrpLive.endGame();
 
     if (hasQueued) {
       // Swap in the pre-loaded next game rosters
