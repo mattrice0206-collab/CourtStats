@@ -1,10 +1,18 @@
-// Sends the game from the desktop app to the website
+// Sends the game to the website. The desktop app and the web tracker share this file.
 (() => {
+  // The desktop app gets window.courtstats from preload.js. A browser doesn't.
+  const web = !window.courtstats;
+  if (web) window.courtstats = { openStats: () => window.open('stats.html', 'courtstats-stats') };
   const bar = document.createElement('div');
   bar.style.cssText = 'padding:6px 12px;background:#14181a;color:#fff;font:14px sans-serif;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
   bar.innerHTML = '<span id="cm">Not signed in: stats stay on this device</span>' +
     '<input id="ce" type="email" placeholder="Email"><input id="cp" type="password" placeholder="Password"><button id="cb" type="button">Go online</button>';
   document.body.prepend(bar);
+  if (web) {
+    bar.insertAdjacentHTML('afterbegin', '<a href="../index.html" style="color:#12c275">MRP home</a>');
+    // The website sign-in already covers this page, so there's no second sign-in box
+    bar.querySelectorAll('input,button').forEach(e => e.style.display = 'none');
+  }
   // Keep typing in the sign-in boxes away from the tracker's keyboard shortcuts
   bar.addEventListener('keydown', e => e.stopPropagation());
   const $ = id => bar.querySelector('#' + id);
@@ -41,9 +49,9 @@
   }).observe(document.getElementById('setup-screen'), { attributes: true, attributeFilter: ['class'] });
   function flush() {
     if (!online || !pending) return;
-    firebase.database().ref('games/' + gameId).set({ data: pending, updated: firebase.database.ServerValue.TIMESTAMP })
+    firebase.database().ref('games/' + gameId).set({ data: pending, owner: firebase.auth().currentUser.uid, updated: firebase.database.ServerValue.TIMESTAMP })
       .then(() => $('cm').textContent = 'Online: sent ' + new Date().toLocaleTimeString())
-      .catch(() => $('cm').textContent = 'Upload refused: this account cannot post stats');
+      .catch(() => $('cm').textContent = 'Upload refused: check your sign-in, or ask Matthew');
   }
   if (!window.firebase) { $('cm').textContent = 'Offline: stats stay on this device'; $('ce').hidden = $('cp').hidden = $('cb').hidden = true; return; }
   if (!firebase.apps.length) firebase.initializeApp({ apiKey: 'AIzaSyAlZP8UFNpis8iTqcxEadxrcby7w_Q1foA', authDomain: 'courtstats-f046a.firebaseapp.com',
