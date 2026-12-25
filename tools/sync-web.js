@@ -21,3 +21,11 @@ const ball = fs.readFileSync(path.join(src, 'baseball.html'), 'utf8')
 fs.writeFileSync(path.join(out, 'baseball.html'), ball);
 html = html.replace(/<body[^>]*>/, m => m + '<a href="baseball.html" style="display:block;padding:6px 12px">Switch to Baseball</a>');
 fs.writeFileSync(path.join(out, 'index.html'), html);
+
+// One upload file for both versions, plus the stats window
+fs.copyFileSync(path.join(src, 'cloud.js'), path.join(out, 'web.js'));
+for (const f of ['stats-app.js', 'stats.css']) fs.copyFileSync(path.join(src, f), path.join(out, f));
+const stats = fs.readFileSync(path.join(src, 'stats.html'), 'utf8');
+const gated = stats.replace(/<meta charset="utf-8">/i, m => m + gate);
+if (gated === stats) throw new Error('Could not add the sign-in gate to stats.html');
+fs.writeFileSync(path.join(out, 'stats.html'), gated);
