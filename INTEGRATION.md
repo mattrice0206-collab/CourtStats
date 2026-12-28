@@ -10,6 +10,7 @@ Read it about once a second. If a read fails to parse, keep the last data and tr
 ## Format
 
 - `version`, `updatedAt`, `quarter` ("1" to "4" or "OT")
+- `shots`: `team` (`home`/`away`), `number`, `x`, `y` (court is 860 by 520, 10 units = 1 ft), `made`, `three`, `quarter`
 - `home` and `away`:
   - `name`, `color`, `logo` (data URL, if set), `score`
   - `timeouts`: `full`, `thirty`
