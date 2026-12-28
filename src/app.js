@@ -65,7 +65,11 @@
     };
     window.courtstats.writeLive({
       version: 1, updatedAt: new Date().toISOString(), quarter: state.currentQuarter,
-      home: team('home'), away: team('away')
+      home: team('home'), away: team('away'),
+      shots: state.events.filter(e => e.type === 'shot' && e.location).map(e => ({
+        team: e.team, number: e.player, x: e.location.x, y: e.location.y,
+        made: !!e.made, three: !!e.isThree, quarter: e.quarter
+      }))
     });
   }
 
