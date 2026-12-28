@@ -241,6 +241,149 @@ function renderRuns(data) {
       '<div class="run-meta">Q'+r.quarter+' · Started '+r.startH+'-'+r.startA+' · Ended '+r.endH+'-'+r.endA+'</div></div>').join('') + '</div>';
 }
 
+// ---- Scoring trends ----
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+
+function eventPoints(ev) {
+  if (!ev.made || (ev.type !== 'shot' && ev.type !== 'ft')) return 0;
+  return ev.type === 'ft' ? 1 : (ev.isThree ? 3 : 2);
+}
+
+// Walks the whole game so margins and leads stay correct when one period is selected
+function scoringTimeline(data, period) {
+  const inPeriod = new Set(eventsInPeriod(data.events, period));
+  let home = 0, away = 0, leader = null;
+  const t = { plays: [], start: 0, leadChanges: 0, ties: 0, maxHome: 0, maxAway: 0 };
+  let started = false;
+  (data.events || []).forEach(ev => {
+    const pts = eventPoints(ev);
+    const shown = inPeriod.has(ev);
+    if (shown && !started) {
+      started = true;
+      t.start = home - away;
+      t.maxHome = Math.max(0, t.start);
+      t.maxAway = Math.max(0, -t.start);
+    }
+    if (!pts) return;
+    if (ev.team === 'home') home += pts; else away += pts;
+    const margin = home - away;
+    const now = margin > 0 ? 'home' : margin < 0 ? 'away' : null;
+    if (shown) {
+      if (!margin) t.ties++;
+      if (now && leader && now !== leader) t.leadChanges++;
+      t.maxHome = Math.max(t.maxHome, margin);
+      t.maxAway = Math.max(t.maxAway, -margin);
+      t.plays.push({ team: ev.team, pts, quarter: ev.quarter, margin, home, away });
+    }
+    if (now) leader = now;
+  });
+  return t;
+}
+
+// How one team is doing right now
+function teamForm(events, team) {
+  const mine = events.filter(e => e.team === team);
+  const shots = mine.filter(e => e.type === 'shot');
+  const last = shots.slice(-5);
+  let misses = 0;
+  for (let i = shots.length - 1; i >= 0 && !shots[i].made; i--) misses++;
+  const by = { two: 0, three: 0, ft: 0 };
+  mine.forEach(e => {
+    const p = eventPoints(e);
+    if (p === 1) by.ft += 1; else if (p === 2) by.two += 2; else if (p === 3) by.three += 3;
+  });
+  return { lastMade: last.filter(e => e.made).length, lastTried: last.length, misses, by };
+}
+
+// Players who have made 3 or more field goals in a row
+function hotShooters(data, events) {
+  const streaks = {};
+  events.forEach(e => {
+    if (e.type !== 'shot') return;
+    const key = e.team + ':' + e.player;
+    streaks[key] = e.made ? (streaks[key] || 0) + 1 : 0;
+  });
+  return Object.keys(streaks).filter(k => streaks[k] >= 3).map(k => {
+    const [team, num] = k.split(':');
+    const p = (data[team].players || []).find(x => String(x.number) === num) || {};
+    return { team, num, name: p.name || '', streak: streaks[k] };
+  }).sort((a, b) => b.streak - a.streak);
+}
+
+function marginSVG(t, hc, ac) {
+  const w = 600, h = 220, left = 34, mid = h / 2;
+  const values = [t.start, ...t.plays.map(p => p.margin)];
+  const max = Math.max(5, ...values.map(Math.abs));
+  const x = i => left + (i / (values.length - 1)) * (w - left - 8);
+  const y = m => mid - (m / max) * (mid - 18);
+  let path = 'M' + x(0) + ' ' + y(values[0]);
+  for (let i = 1; i < values.length; i++) path += 'H' + x(i) + 'V' + y(values[i]);
+  const area = path + 'V' + mid + 'H' + x(0) + 'Z';
+  let marks = '', q = null;
+  t.plays.forEach((p, i) => {
+    if (p.quarter === q) return;
+    q = p.quarter;
+    const qx = x(i);
+    marks += '<line x1="' + qx + '" x2="' + qx + '" y1="10" y2="' + (h - 10) + '" stroke="#dde2e8" stroke-dasharray="3 3"/>' +
+      '<text x="' + (qx + 3) + '" y="' + (h - 3) + '" font-size="10" fill="#6b7280">' + (q === 'OT' ? 'OT' : 'Q' + esc(q)) + '</text>';
+  });
+  const fill = (color, top) => '<clipPath id="clip-' + top + '"><rect x="0" y="' + (top === 'up' ? 0 : mid) + '" width="' + w + '" height="' + mid + '"/></clipPath>' +
+    '<g clip-path="url(#clip-' + top + ')"><path d="' + area + '" fill="' + esc(color) + '" fill-opacity=".25"/>' +
+    '<path d="' + path + '" fill="none" stroke="' + esc(color) + '" stroke-width="2.5"/></g>';
+  const label = (m, text) => '<text x="' + (left - 6) + '" y="' + (y(m) + 3) + '" text-anchor="end" font-size="10" fill="#6b7280">' + text + '</text>';
+  return '<svg class="margin-chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Score margin after each basket">' +
+    marks + '<line x1="' + left + '" x2="' + (w - 8) + '" y1="' + mid + '" y2="' + mid + '" stroke="#9ca3af"/>' +
+    fill(hc, 'up') + fill(ac, 'down') + label(max, '+' + max) + label(0, '0') + label(-max, '+' + max) + '</svg>';
+}
+
+function renderTrends(data) {
+  const el = document.getElementById('tab-trends');
+  if (!data) { el.innerHTML = '<p class="empty">No data</p>'; return; }
+  const t = scoringTimeline(data, periodFilter);
+  const events = eventsInPeriod(data.events, periodFilter);
+  if (!events.some(e => e.type === 'shot' || e.type === 'ft')) {
+    el.innerHTML = '<div class="card"><p class="empty">No shots yet</p></div>'; return;
+  }
+  const hn = esc(data.home.name), an = esc(data.away.name);
+  const hc = data.home.color || '#166534';
+  const ac = data.away.color || '#1e3a8a';
+  const hf = teamForm(events, 'home'), af = teamForm(events, 'away');
+  const stat = (label, value) => '<div class="trend-stat"><div class="val">' + value + '</div><div class="ltitle">' + label + '</div></div>';
+  const row = (label, a, b) => '<tr><td class="player">' + label + '</td><td>' + a + '</td><td>' + b + '</td></tr>';
+
+  // Unanswered points at the end of the selection
+  let run = 0, runTeam = null;
+  for (let i = t.plays.length - 1; i >= 0; i--) {
+    if (runTeam && t.plays[i].team !== runTeam) break;
+    runTeam = t.plays[i].team;
+    run += t.plays[i].pts;
+  }
+  const recent = t.plays.slice(-10);
+  const recentPts = team => recent.filter(p => p.team === team).reduce((n, p) => n + p.pts, 0);
+  const hot = hotShooters(data, events);
+
+  el.innerHTML = '<div class="card"><h3>Lead Tracker</h3><div class="trend-stats">' +
+    stat('Lead changes', t.leadChanges) + stat('Times tied', t.ties) +
+    stat('Biggest lead · ' + hn, t.maxHome) + stat('Biggest lead · ' + an, t.maxAway) + '</div>' +
+    (t.plays.length ? '<div class="pct-line">Above the line: ' + hn + ' leads · Below: ' + an + ' leads</div>' + marginSVG(t, hc, ac) :
+      '<p class="empty">No points yet</p>') +
+    '</div><div class="card"><h3>Momentum</h3><table class="box"><thead><tr><th></th><th>' + hn + '</th><th>' + an + '</th></tr></thead><tbody>' +
+    row('Unanswered points', runTeam === 'home' ? run : 0, runTeam === 'away' ? run : 0) +
+    row('Points, last ' + recent.length + ' scores', recentPts('home'), recentPts('away')) +
+    row('FG, last 5 shots', hf.lastMade + '-' + hf.lastTried, af.lastMade + '-' + af.lastTried) +
+    row('Missed FG in a row', hf.misses, af.misses) +
+    '</tbody></table></div><div class="card"><h3>How They’re Scoring</h3>' +
+    cmpBar('From 2s', hf.by.two, af.by.two, hc, ac) +
+    cmpBar('From 3s', hf.by.three, af.by.three, hc, ac) +
+    cmpBar('From FTs', hf.by.ft, af.by.ft, hc, ac) +
+    '</div>' +
+    (hot.length ? '<div class="card"><h3>Hot Shooters</h3>' + hot.map(p =>
+      '<div class="run-item"><div class="run-main">#' + esc(p.num) + ' ' + esc(p.name) + ' — ' + p.streak + ' straight FG</div>' +
+      '<div class="run-meta">' + esc(data[p.team].name) + '</div></div>').join('') + '</div>' : '');
+}
+
 function renderLeaders(data) {
   const el = document.getElementById('leaders');
   if (!data) { el.innerHTML = ''; return; }
@@ -332,6 +475,7 @@ function refresh() {
   renderPbp(data);
   renderChart(data);
   renderRuns(data);
+  renderTrends(data);
   renderLeaders(data);
 }
 
